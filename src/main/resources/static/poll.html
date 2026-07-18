@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TEDxGCEM - Live Audience Poll</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --bg-page: #0d0d17;
+            --bg-card: rgba(26, 26, 46, 0.6);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --purple: #8a2be2;
+            --purple-glow: rgba(138, 43, 226, 0.4);
+            --red: #ff2d55;
+            --text-main: #f0f0f5;
+            --text-muted: #8e8e9f;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        body {
+            background: radial-gradient(circle at 50% 50%, #1e1e38 0%, #0d0d17 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .poll-container {
+            width: 100%;
+            max-width: 480px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 35px 30px;
+            backdrop-filter: blur(20px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4), 
+                        0 0 50px rgba(138, 43, 226, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .poll-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(138, 43, 226, 0.05) 0%, transparent 60%);
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .brand-highlight-box {
+            display: inline-block;
+            border: 1.5px solid var(--red);
+            padding: 6px 16px;
+            border-radius: 10px;
+            background: rgba(255, 45, 85, 0.05);
+            box-shadow: 0 0 15px rgba(255, 45, 85, 0.2);
+            margin-bottom: 12px;
+        }
+
+        .brand-tedx {
+            color: var(--red);
+            font-weight: 800;
+        }
+
+        .brand-city {
+            color: #ffffff;
+            font-weight: 800;
+        }
+
+        .header h1 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 5px;
+            color: #ffffff;
+        }
+
+        .header p {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin-top: 5px;
+        }
+
+        .poll-question {
+            font-size: 1.15rem;
+            font-weight: 500;
+            text-align: center;
+            margin-bottom: 25px;
+            color: #ffffff;
+            line-height: 1.4;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            margin-bottom: 25px;
+        }
+
+        .option-button {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            padding: 16px 20px;
+            border-radius: 12px;
+            color: var(--text-main);
+            text-align: left;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .option-button:hover {
+            background: rgba(138, 43, 226, 0.1);
+            border-color: var(--purple);
+            transform: translateY(-1px);
+        }
+
+        .option-button.selected {
+            background: rgba(138, 43, 226, 0.2);
+            border-color: var(--purple);
+            box-shadow: 0 0 15px rgba(138, 43, 226, 0.2);
+        }
+
+        .option-button i {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+            transition: color 0.2s;
+        }
+
+        .option-button.selected i {
+            color: #00f5d4;
+        }
+
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(135deg, var(--purple) 0%, #a020f0 100%);
+            border: none;
+            color: #ffffff;
+            padding: 14px;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            box-shadow: 0 4px 15px rgba(138, 43, 226, 0.3);
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(138, 43, 226, 0.5);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        /* Success Message Panel */
+        .success-panel {
+            display: none;
+            text-align: center;
+            padding: 20px 10px;
+        }
+
+        .success-panel i {
+            font-size: 3.5rem;
+            color: #00f5d4;
+            margin-bottom: 20px;
+            text-shadow: 0 0 20px rgba(0, 245, 212, 0.4);
+            animation: scaleUp 0.4s ease;
+        }
+
+        .success-panel h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .success-panel p {
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .btn-reset {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            color: #ffffff;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.88rem;
+            transition: background 0.2s;
+        }
+
+        .btn-reset:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Toast notifications */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(255, 45, 85, 0.9);
+            border: 1px solid rgba(255, 45, 85, 0.2);
+            color: #ffffff;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .toast.show {
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @keyframes scaleUp {
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="poll-container">
+        <!-- Form view -->
+        <div id="form-view">
+            <div class="header">
+                <div class="brand-highlight-box">
+                    <span class="brand-tedx">TEDx</span><span class="brand-city">GCEM</span>
+                </div>
+                <h1>Live Audience Poll</h1>
+                <p>Submit your response and see the results instantly on-stage.</p>
+            </div>
+
+            <div class="poll-question" id="question-text">
+                Loading poll question...
+            </div>
+
+            <div class="options-list" id="options-container">
+                <!-- Dynamically populated options -->
+            </div>
+
+            <button type="button" class="btn-submit" id="btn-submit-vote">
+                <i class="fa-solid fa-square-check"></i> Submit Vote
+            </button>
+        </div>
+
+        <!-- Success view -->
+        <div class="success-panel" id="success-view">
+            <i class="fa-solid fa-circle-check"></i>
+            <h2>Vote Recorded!</h2>
+            <p>Thank you for voting. The stage screen and organizer dashboard has been updated with your response.</p>
+            <button class="btn-reset" onclick="resetVoteView()">Vote Again (Simulation)</button>
+        </div>
+    </div>
+
+    <!-- Error Toast -->
+    <div id="error-toast" class="toast">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="toast-text">An error occurred.</span>
+    </div>
+
+    <script>
+        let selectedOption = "";
+        let pollQuestion = "";
+
+        // Fetch poll details from backend
+        async function fetchPoll() {
+            const container = document.getElementById('options-container');
+            const qEl = document.getElementById('question-text');
+            container.innerHTML = "";
+            selectedOption = "";
+
+            try {
+                const response = await fetch('/api/analytics/polls');
+                if (response.ok) {
+                    const data = await response.json();
+                    pollQuestion = data.question;
+                    qEl.textContent = data.question;
+
+                    const optionNames = Object.keys(data.votes);
+                    if (optionNames.length === 0) {
+                        qEl.textContent = "No active options configured.";
+                        return;
+                    }
+
+                    optionNames.forEach(opt => {
+                        const btn = document.createElement('button');
+                        btn.className = "option-button";
+                        btn.innerHTML = `
+                            <span>${opt}</span>
+                            <i class="fa-regular fa-circle"></i>
+                        `;
+                        btn.onclick = () => selectOption(btn, opt);
+                        container.appendChild(btn);
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load poll", err);
+                qEl.textContent = "Could not connect to poll backend.";
+            }
+        }
+
+        function selectOption(btn, opt) {
+            document.querySelectorAll('.option-button').forEach(b => {
+                b.classList.remove('selected');
+                b.querySelector('i').className = "fa-regular fa-circle";
+            });
+            btn.classList.add('selected');
+            btn.querySelector('i').className = "fa-solid fa-circle-check";
+            selectedOption = opt;
+        }
+
+        // Submit vote handler
+        document.getElementById('btn-submit-vote').onclick = async () => {
+            if (!selectedOption) {
+                showToast("Please choose an option to vote.");
+                return;
+            }
+
+            try {
+                // Endpoint uses RequestParam option, query formatted as ?option=XXX
+                const response = await fetch(`/api/analytics/polls/vote?option=${encodeURIComponent(selectedOption)}`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    document.getElementById('form-view').style.display = 'none';
+                    document.getElementById('success-view').style.display = 'block';
+                } else {
+                    showToast("Failed to record vote. Option may not exist.");
+                }
+            } catch (err) {
+                showToast("Network error occurred while voting.");
+            }
+        };
+
+        function resetVoteView() {
+            document.getElementById('success-view').style.display = 'none';
+            document.getElementById('form-view').style.display = 'block';
+            fetchPoll();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('error-toast');
+            document.getElementById('toast-text').innerText = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3500);
+        }
+
+        window.onload = () => {
+            fetchPoll();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Event Management & Analytics</title>
+    <!-- Fonts & Icons -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- QRCodeJS CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Custom Style -->
+    <link rel="stylesheet" href="styles.css?v=6">
+</head>
+<body>
+
+    <!-- Main Container -->
+    <div class="app-container">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-highlight-box">
+                    <h2><span class="brand-tedx">TEDx</span><span class="brand-city">GCEM</span></h2>
+                </div>
+            </div>
+            
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" data-tab="dashboard">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="schedule">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    <span>Speaker Schedule</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="checkin">
+                    <i class="fa-solid fa-qrcode"></i>
+                    <span>Attendee Check-In</span>
+                </a>
+                <a href="#" class="menu-item" data-tab="engagement">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Live Engagement</span>
+                </a>
+            </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="avatar">OL</div>
+                    <div class="user-info">
+                        <strong>Operation Lead</strong>
+                        <span>Manoj</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="header-title">
+                    <h1 id="page-title">Event Operations Dashboard</h1>
+                    <p id="page-subtitle">Real-time speaker timings, attendee check-ins, and metrics.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary shadow-glow" id="btn-quick-scan">
+                        <i class="fa-solid fa-camera"></i> Scan QR Ticket
+                    </button>
+                    <button class="btn btn-secondary" id="btn-quick-register">
+                        <i class="fa-solid fa-user-plus"></i> Add Attendee
+                    </button>
+                </div>
+            </header>
+
+            <!-- TABS WRAPPER -->
+            <div class="tab-content-wrapper">
+                
+                <!-- TAB 1: OVERVIEW DASHBOARD -->
+                <section class="tab-panel active" id="tab-dashboard">
+                    
+                    <!-- KPI Cards Grid -->
+                    <div class="kpi-grid">
+                        <div class="kpi-card purple-glow">
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="kpi-details">
+                                <span class="kpi-title">Total Registrations</span>
+                                <h3 class="kpi-value" id="kpi-total-registrations">--</h3>
+                                <span class="kpi-indicator" id="kpi-slots-indicator">-- / 100 slots (-- spot entries remaining)</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card blue-glow">
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-user-check"></i>
+                            </div>
+                            <div class="kpi-details">
+                                <span class="kpi-title">Attended (Checked-In)</span>
+                                <h3 class="kpi-value" id="kpi-checked-in">--</h3>
+                                <span class="kpi-indicator" id="kpi-checkin-percent">--% Rate</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card green-glow">
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-star"></i>
+                            </div>
+                            <div class="kpi-details">
+                                <span class="kpi-title">Audience Satisfaction</span>
+                                <h3 class="kpi-value" id="kpi-satisfaction">--</h3>
+                                <span class="kpi-indicator positive" id="kpi-feedback-count">-- reviews</span>
+                            </div>
+                        </div>
+
+                        <div class="kpi-card orange-glow">
+                            <div class="kpi-icon">
+                                <i class="fa-solid fa-microphone-lines"></i>
+                            </div>
+                            <div class="kpi-details">
+                                <span class="kpi-title">Active / Total Sessions</span>
+                                <h3 class="kpi-value" id="kpi-active-sessions">--</h3>
+                                <span class="kpi-indicator" id="kpi-completed-sessions">-- completed</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Grid -->
+                    <div class="charts-grid">
+                        <div class="chart-card large-chart-card">
+                            <div class="card-header">
+                                <h3>Attendance Check-In Funnel</h3>
+                                <p>Proportion of checked-in vs pending registrants</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-attendance"></canvas>
+                            </div>
+                        </div>
+
+                        <div class="chart-card">
+                            <div class="card-header">
+                                <h3>Ticket Types Distribution</h3>
+                                <p>Purchased passes breakdown</p>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="chart-tickets"></canvas>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bottom Status Grid -->
+                    <div class="status-grid">
+                        <!-- Ongoing Session Card -->
+                        <div class="status-card current-session-card">
+                            <div class="card-header">
+                                <span class="badge badge-pulse">ON STAGE NOW</span>
+                                <h3 style="margin-top: 10px;" id="current-talk-title">Reframing Humanity: Art in Silicon Age</h3>
+                            </div>
+                            <div class="status-card-body">
+                                <div class="speaker-profile-row">
+                                    <div class="speaker-avatar">
+                                        <i class="fa-solid fa-user-tie"></i>
+                                    </div>
+                                    <div class="speaker-name-desc">
+                                        <strong id="current-talk-speaker">Elena Rostova</strong>
+                                        <span id="current-talk-meta">Principal Architect at Global Design Consortium</span>
+                                    </div>
+                                </div>
+                                <div class="meta-tags-list">
+                                    <span><i class="fa-solid fa-location-dot"></i> <span id="current-talk-room">Auditorium A</span></span>
+                                    <span><i class="fa-solid fa-clock"></i> <span id="current-talk-time">10:30 AM - 11:15 AM</span></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Quick Operations Card -->
+                        <div class="status-card operations-card">
+                            <div class="card-header">
+                                <h3>Operational Control Panel</h3>
+                            </div>
+                            <div class="status-card-body operations-btn-group">
+                                <button class="op-action-btn" id="op-btn-add-session">
+                                    <div class="op-icon"><i class="fa-solid fa-plus"></i></div>
+                                    <span>Create Session</span>
+                                </button>
+                                 <button class="op-action-btn" id="op-btn-add-review">
+                                     <div class="op-icon"><i class="fa-solid fa-pen-to-square"></i></div>
+                                     <span>Add Review</span>
+                                 </button>
+                                <button class="op-action-btn" id="op-btn-poll-vote">
+                                    <div class="op-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                                    <span>Live Poll Vote</span>
+                                </button>
+                                <button class="op-action-btn" id="op-btn-refresh">
+                                    <div class="op-icon"><i class="fa-solid fa-rotate"></i></div>
+                                    <span>Sync Backend</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 2: SPEAKER SCHEDULE -->
+                <section class="tab-panel" id="tab-schedule">
+                    <div class="section-actions-row">
+                        <div class="search-filter-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="session-search" placeholder="Search sessions or speakers...">
+                        </div>
+                        <button class="btn btn-primary" id="btn-add-session"><i class="fa-solid fa-plus"></i> Schedule Session</button>
+                    </div>
+
+                    <div class="schedule-timeline" id="timeline-container">
+                        <!-- Timeline Items will be rendered here dynamically -->
+                    </div>
+                </section>
+
+                <!-- TAB 3: ATTENDEE CHECK-IN -->
+                <section class="tab-panel" id="tab-checkin">
+                    <div class="section-actions-row">
+                        <div class="search-filter-box">
+                            <i class="fa-solid fa-magnifying-glass"></i>
+                            <input type="text" id="attendee-search" placeholder="Search by name, email, or token...">
+                        </div>
+                        <div class="filter-dropdowns">
+                            <select id="filter-ticket-type">
+                                <option value="all">All Pass Types</option>
+                                <option value="vip">VIP</option>
+                                <option value="general">General</option>
+                                <option value="student">Student</option>
+                            </select>
+                            <select id="filter-checkin-status">
+                                <option value="all">All Check-Ins</option>
+                                <option value="checkedin">Checked In</option>
+                                <option value="pending">Pending</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Attendee Table Card -->
+                    <div class="table-container">
+                        <table class="data-table" id="attendees-table">
+                            <thead>
+                                <tr>
+                                    <th>Attendee Name</th>
+                                    <th>Email ID</th>
+                                    <th>Pass Category</th>
+                                    <th>Unique QR Index</th>
+                                    <th>Check-in Status</th>
+                                    <th>Scanned At</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendees-list">
+                                <!-- Rendered dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- TAB 4: LIVE ENGAGEMENT & SATISFACTION -->
+                <section class="tab-panel" id="tab-engagement">
+                    <div class="engagement-grid">
+                        
+                        <!-- Interactive Polling Module -->
+                        <div class="engagement-card poll-card">
+                            <div class="card-header">
+                                <div class="badge badge-accent">LIVE POLL</div>
+                                <h3 id="live-poll-question" style="margin-top: 10px;">Which session track are you most excited about?</h3>
+                                <p style="font-size: 0.85rem; color: #a0a0ab;">Submit your vote to simulate real audience interaction.</p>
+                            </div>
+                            
+                            <div class="poll-options-list" id="poll-options-container">
+                                <!-- Dynamically generated radio buttons / custom progress bars -->
+                            </div>
+
+                            <div class="poll-chart-box">
+                                <canvas id="chart-polls"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- Poll Manager Module -->
+                        <div class="engagement-card poll-manager-card">
+                            <div class="card-header" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                                <div>
+                                    <h3 style="margin: 0;">Live Poll Manager</h3>
+                                    <p style="font-size: 0.85rem; color: #a0a0ab;">Configure the active poll for public attendees</p>
+                                </div>
+                                <button class="btn btn-secondary" id="btn-copy-poll-url" style="padding: 6px 12px; font-size: 0.78rem; border-radius: 6px; display: flex; align-items: center; gap: 6px; background: rgba(138, 43, 226, 0.15); border: 1px solid rgba(138, 43, 226, 0.3); color: #fff; cursor: pointer; transition: background 0.2s;">
+                                    <i class="fa-solid fa-share-nodes"></i> Copy Public Poll Link
+                                </button>
+                            </div>
+                            
+                            <div style="padding: 15px 0 0 0;">
+                                <form id="poll-manager-form">
+                                    <div class="form-row select-row" style="margin-bottom: 15px;">
+                                        <label for="new-poll-question" style="display: block; font-size: 0.82rem; color: #8e8e9f; margin-bottom: 6px; text-transform: uppercase;">Poll Question</label>
+                                        <input type="text" id="new-poll-question" placeholder="e.g. Which track did you like best?" required style="width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; outline: none;">
+                                    </div>
+                                    <div class="form-row select-row" style="margin-bottom: 20px;">
+                                        <label for="new-poll-options" style="display: block; font-size: 0.82rem; color: #8e8e9f; margin-bottom: 6px; text-transform: uppercase;">Poll Options (Comma separated)</label>
+                                        <input type="text" id="new-poll-options" placeholder="e.g. AI & Ethics, Design, Business" required style="width: 100%; padding: 10px 14px; background: rgba(255,255,255,0.05); border: 1px solid var(--border-color); border-radius: 8px; color: #fff; outline: none;">
+                                    </div>
+                                    <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; display: flex; align-items: center; justify-content: center; gap: 8px;"><i class="fa-solid fa-bullhorn"></i> Launch New Live Poll</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Feedback and Review Stream -->
+                        <div class="engagement-card feedback-stream-card">
+                            <div class="card-header">
+                                <h3>Audience Review Stream</h3>
+                                <p>Latest satisfaction surveys & comments submitted by attendees</p>
+                            </div>
+                            
+                            <div class="feedbacks-scroller" id="feedbacks-container">
+                                <!-- Dynamic feedbacks lists -->
+                            </div>
+
+                            <div class="feedback-entry-form-container">
+                                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+                                    <h4 style="margin: 0;">Submit Mock Feedback (Simulation)</h4>
+                                    <button class="btn btn-secondary" id="btn-copy-feedback-url" style="padding: 6px 12px; font-size: 0.78rem; border-radius: 6px; display: flex; align-items: center; gap: 6px; background: rgba(138, 43, 226, 0.15); border: 1px solid rgba(138, 43, 226, 0.3); color: #fff; cursor: pointer; transition: background 0.2s;">
+                                        <i class="fa-solid fa-share-nodes"></i> Copy Public Review Link
+                                    </button>
+                                </div>
+                                <form id="feedback-form">
+                                    <div class="form-row select-row">
+                                        <label for="feedback-session-select">Select Talk</label>
+                                        <select id="feedback-session-select" required>
+                                            <option value="" disabled selected>Choose a talk session...</option>
+                                            <!-- Dynamically populated options -->
+                                        </select>
+                                    </div>
+                                    <div class="form-row rating-row">
+                                        <label>Rating</label>
+                                        <div class="stars-rating-input">
+                                            <span class="star-btn" data-star="1"><i class="fa-regular fa-star"></i></span>
+                                            <span class="star-btn" data-star="2"><i class="fa-regular fa-star"></i></span>
+                                            <span class="star-btn" data-star="3"><i class="fa-regular fa-star"></i></span>
+                                            <span class="star-btn" data-star="4"><i class="fa-regular fa-star"></i></span>
+                                            <span class="star-btn" data-star="5"><i class="fa-regular fa-star"></i></span>
+                                        </div>
+                                    </div>
+                                    <div class="form-row text-row">
+                                        <input type="text" id="feedback-comment" placeholder="Write a brief comment..." required>
+                                        <button type="submit" class="btn btn-primary"><i class="fa-solid fa-paper-plane"></i></button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL 1: ADD SPEAKER SESSION -->
+    <div class="modal-overlay" id="modal-session">
+        <div class="modal-box">
+            <div class="modal-header">
+                <h3>Schedule New Session</h3>
+                <button class="modal-close" data-close="modal-session">&times;</button>
+            </div>
+            <form id="session-form">
+                <div class="form-group row-2">
+                    <div>
+                        <label for="sess-title">Talk Title</label>
+                        <input type="text" id="sess-title" required placeholder="e.g. Navigating AI Future">
+                    </div>
+                    <div>
+                        <label for="sess-track">Track Category</label>
+                        <select id="sess-track" required>
+                            <option value="Tech & Society">Tech & Society</option>
+                            <option value="Design & Arts">Design & Arts</option>
+                            <option value="Social Leadership">Social Leadership</option>
+                            <option value="Business Innovation">Business Innovation</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group row-3">
+                    <div>
+                        <label for="sess-speaker">Speaker Name</label>
+                        <input type="text" id="sess-speaker" required placeholder="e.g. Dr. Jane Doe">
+                    </div>
+                    <div>
+                        <label for="sess-company">Organization</label>
+                        <input type="text" id="sess-company" required placeholder="e.g. MIT Labs">
+                    </div>
+                    <div>
+                        <label for="sess-speaker-title">Designation</label>
+                        <input type="text" id="sess-speaker-title" required placeholder="e.g. Senior Scientist">
+                    </div>
+                </div>
+                <div class="form-group row-3">
+                    <div>
+                        <label for="sess-start">Start Time</label>
+                        <input type="text" id="sess-start" required placeholder="e.g. 11:30 AM">
+                    </div>
+                    <div>
+                        <label for="sess-end">End Time</label>
+                        <input type="text" id="sess-end" required placeholder="e.g. 12:15 PM">
+                    </div>
+                    <div>
+                        <label for="sess-room">Auditorium/Room / Venue</label>
+                        <input type="text" id="sess-room" required placeholder="e.g. Auditorium A">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="sess-desc">Session Description</label>
+                    <textarea id="sess-desc" rows="3" required placeholder="Write a summary of what will be discussed..."></textarea>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="modal-session">Discard</button>
+                    <button type="submit" class="btn btn-primary">Add to Timeline</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 2: ADD ATTENDEE REGISTRATION -->
+    <div class="modal-overlay" id="modal-attendee">
+        <div class="modal-box small-modal-box">
+            <div class="modal-header">
+                <h3>Register New Attendee</h3>
+                <button class="modal-close" data-close="modal-attendee">&times;</button>
+            </div>
+            <form id="attendee-form">
+                <div class="form-group">
+                    <label for="att-name">Full Name</label>
+                    <input type="text" id="att-name" required placeholder="e.g. Suresh Kumar">
+                </div>
+                <div class="form-group">
+                    <label for="att-email">Email Address</label>
+                    <input type="email" id="att-email" required placeholder="e.g. suresh@example.com">
+                </div>
+                <div class="form-group">
+                    <label for="att-ticket">Ticket Pass Type</label>
+                    <select id="att-ticket" required>
+                        <option value="General" selected>General Pass</option>
+                        <option value="VIP">VIP All-Access Pass</option>
+                        <option value="Student">Student Pass</option>
+                    </select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-close="modal-attendee">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Process Registration</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: QR CODE CHECK-IN SCANNER SIMULATOR -->
+    <div class="modal-overlay" id="modal-scanner">
+        <div class="modal-box small-modal-box">
+            <div class="modal-header">
+                <h3>QR code Check-in scanner emu</h3>
+                <button class="modal-close" data-close="modal-scanner">&times;</button>
+            </div>
+            <div class="scanner-body">
+                <!-- Simulating a camera scan with user-friendly selectors -->
+                <div class="camera-simulation-viewport">
+                    <div class="scan-overlay-lines"></div>
+                    <div class="scanner-status-text" id="scanner-readout">Align QR ticket index...</div>
+                </div>
+                
+                <div class="scanner-input-section">
+                    <label for="scanner-select-ticket">Select Ticket to Scan</label>
+                    <select id="scanner-select-ticket">
+                        <option value="" disabled selected>Select from registered attendees...</option>
+                        <!-- Loaded dynamically -->
+                    </select>
+                    
+                    <p style="text-align: center; margin: 10px 0; color: #a0a0ab;">OR enter unique QR Index code</p>
+                    <input type="text" id="scanner-input-token" placeholder="TEDX-TICKET-ABC-1234">
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-close="modal-scanner">Close Emu</button>
+                <button type="button" class="btn btn-primary" id="btn-scanner-submit"><i class="fa-solid fa-qrcode"></i> Scan Code</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: ATTENDEE QR TICKET SHOWCASE -->
+    <div class="modal-overlay" id="modal-qrcode-show">
+        <div class="modal-box tiny-modal-box">
+            <div class="modal-header">
+                <h3>Attendee QR Ticket Details</h3>
+                <button class="modal-close" data-close="modal-qrcode-show">&times;</button>
+            </div>
+            <div class="qr-show-body">
+                <h4 id="qr-show-name">John Doe</h4>
+                <p id="qr-show-email">john@example.com</p>
+                <span class="badge" id="qr-show-badge">VIP Pass</span>
+                
+                <div class="qr-code-holder-outer">
+                    <div id="qrcode"></div>
+                </div>
+                
+                <div class="qr-token-readout" id="qr-show-token">TEDX-VIP-JOHNDO-9382</div>
+                <button class="btn btn-primary" style="margin-top: 15px; width: 100%;" id="btn-qr-autoselect-scan">
+                    <i class="fa-solid fa-camera"></i> Load in Scan Emulator
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Feedback Toast Notification -->
+    <div id="toast" class="toast-hidden">Toast message text here</div>
+
+    <!-- Custom Script -->
+    <script src="app.js?v=6"></script>
+</body>
+</html>
